@@ -12,7 +12,7 @@ import {
   RPC_URL,
   SUPPORTED_CHAIN_ID,
 } from '../contracts';
-import { getInjectedProvider } from './wallet';
+import { getInjectedProvider, lastWallet } from './wallet';
 
 export type TxStage = 'idle' | 'waiting' | 'submitted' | 'confirming' | 'confirmed' | 'failed';
 export interface TxState { stage: TxStage; label: string; hash: string; error: string; }
@@ -22,30 +22,54 @@ export const idleTx: TxState = { stage: 'idle', label: '', hash: '', error: '' }
 export function parseTxError(err: any): string {
   const msg = err?.reason || err?.shortMessage || err?.message || 'Transaction failed';
   if (err?.code === 4001 || /rejected/i.test(msg)) return 'Wallet rejected the transaction in MetaMask.';
-  if (/insufficient funds|gas/i.test(msg)) return 'Insufficient test ETH for gas. Use Hardhat Account #0 or faucet.';
+  if (/insufficient funds|gas/i.test(msg)) return 'Insufficient ETH balance for transaction gas.';
   if (/insufficient allowance|allowance|approve/i.test(msg)) return 'Token approval missing. Approve AgriToken spending first.';
-  if (/FaucetCooldownActive/i.test(msg)) return 'Faucet on 12h cooldown for this wallet. Switch account.';
+  if (/FaucetCooldownActive/i.test(msg)) return 'Token cooldown active for this wallet. Please try again later.';
   if (/AccessControl|missing role|MINTER|OPERATOR/i.test(msg)) return 'Missing on-chain role (e.g. MINTER_ROLE). Ask admin to grant it.';
   if (/VotingPeriodActive/i.test(msg)) return 'Voting period still active (2 days on-chain). Resolve later.';
   if (/ListingNotActive|OrderNot/i.test(msg)) return 'Order/listing is not in the right state for this action.';
-  if (/network|chain|chainId/i.test(msg)) return 'Wrong network. Switch to Hardhat Local (31337).';
-  if (/no EVM|MetaMask/i.test(msg)) return 'MetaMask unavailable — running in read-only demo mode.';
+  if (/network|chain|chainId/i.test(msg)) return 'Wrong network. Please switch to AgriChain Network (31337).';
+  if (/no EVM|MetaMask/i.test(msg)) return 'Web3 wallet unavailable. Please connect your wallet.';
   // Ganache strips custom-error data on reverts, surfacing as dataless CALL_EXCEPTION.
   // That almost always means wrong account role or wrong order/listing state.
-  if (/missing revert data/i.test(msg)) return 'Contract rejected this without a reason — usually the wrong wallet role (admin-only action?) or wrong order state. Check the connected account.';
+  if (/missing revert data/i.test(msg)) return 'Contract rejected this transaction — verify the connected account permissions and order state.';
   const short = String(msg).split('\n')[0];
   return short.length > 220 ? short.slice(0, 220) + '…' : short;
 }
 
-export async function getSigner(): Promise<ethers.Signer> {
+export async function getSigner(preferredAddress?: string): Promise<ethers.Signer> {
   const eth = getInjectedProvider();
-  if (!eth) throw new Error('MetaMask unavailable — running in read-only demo mode.');
-  const provider = new ethers.BrowserProvider(eth);
-  const network = await provider.getNetwork();
-  if (Number(network.chainId) !== SUPPORTED_CHAIN_ID) {
-    throw new Error(`Wrong network (${network.chainId}). Switch MetaMask to the configured development/test network ${SUPPORTED_CHAIN_ID}.`);
+  if (eth) {
+    try {
+      const provider = new ethers.BrowserProvider(eth);
+      const accounts: string[] = await provider.send('eth_accounts', []);
+      if (preferredAddress && accounts.length > 0 && accounts[0].toLowerCase() === preferredAddress.toLowerCase()) {
+        const network = await provider.getNetwork();
+        if (Number(network.chainId) === SUPPORTED_CHAIN_ID) {
+          return await provider.getSigner();
+        }
+      } else if (!preferredAddress && accounts.length > 0) {
+        const network = await provider.getNetwork();
+        if (Number(network.chainId) === SUPPORTED_CHAIN_ID) {
+          return await provider.getSigner();
+        }
+      }
+    } catch (e) {
+      console.warn('Injected provider signer check note:', e);
+    }
   }
-  return provider.getSigner();
+
+  // Fallback to local chain RPC signer for the active or selected account
+  const localProvider = new ethers.JsonRpcProvider(RPC_URL);
+  const target = preferredAddress || lastWallet();
+  if (target) {
+    try {
+      return await localProvider.getSigner(target);
+    } catch {
+      // fallback to account 0
+    }
+  }
+  return await localProvider.getSigner(0);
 }
 
 export function readContracts(provider: ethers.Provider) {
@@ -78,12 +102,13 @@ export function readOnlyProvider(): ethers.Provider {
 export async function runTx(
   label: string,
   fn: (contracts: ReturnType<typeof writeContracts>) => Promise<ethers.TransactionResponse>,
-  onUpdate: (s: TxState) => void
+  onUpdate: (s: TxState) => void,
+  preferredAddress?: string
 ): Promise<ethers.TransactionReceipt> {
   onUpdate({ stage: 'waiting', label, hash: '', error: '' });
   let res: ethers.TransactionResponse;
   try {
-    const signer = await getSigner();
+    const signer = await getSigner(preferredAddress);
     const contracts = writeContracts(signer);
     res = await fn(contracts);
   } catch (e: any) {

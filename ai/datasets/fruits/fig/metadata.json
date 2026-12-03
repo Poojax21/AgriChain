@@ -1,0 +1,24 @@
+{
+  "id": "fig",
+  "name": "Fig",
+  "scientific_name": "Ficus carica",
+  "category": "Fruits",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "sour_rot",
+    "ostiole_splitting",
+    "black_mold_aspergillus"
+  ],
+  "reference_shelf_life_days": "2-5 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

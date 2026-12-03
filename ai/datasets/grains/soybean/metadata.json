@@ -1,0 +1,25 @@
+{
+  "id": "soybean",
+  "name": "Soybean",
+  "scientific_name": "Glycine max",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "purple_seed_stain",
+    "split_cotyledons",
+    "moldy_seeds",
+    "green_damage"
+  ],
+  "reference_shelf_life_days": "120-270 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

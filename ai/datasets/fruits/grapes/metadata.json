@@ -1,0 +1,25 @@
+{
+  "id": "grapes",
+  "name": "Grapes",
+  "scientific_name": "Vitis vinifera",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "botrytis_bunch_rot",
+    "berry_shatter",
+    "desiccation",
+    "sour_rot"
+  ],
+  "reference_shelf_life_days": "14-30 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

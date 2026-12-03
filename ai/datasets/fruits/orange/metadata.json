@@ -1,0 +1,25 @@
+{
+  "id": "orange",
+  "name": "Orange",
+  "scientific_name": "Citrus sinensis",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "green_mold",
+    "blue_mold",
+    "sour_rot",
+    "brown_rot"
+  ],
+  "reference_shelf_life_days": "21-45 days",
+  "verified_images": {
+    "fresh": 1216,
+    "semi_fresh": 125,
+    "rotten": 1159
+  }
+}

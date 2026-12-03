@@ -1,0 +1,25 @@
+{
+  "id": "lime",
+  "name": "Lime",
+  "scientific_name": "Citrus aurantiifolia",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "stem_end_rot",
+    "green_mold",
+    "rind_breakdown",
+    "canker"
+  ],
+  "reference_shelf_life_days": "14-28 days",
+  "verified_images": {
+    "fresh": 1094,
+    "semi_fresh": 0,
+    "rotten": 1085
+  }
+}

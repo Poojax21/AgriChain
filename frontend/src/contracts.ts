@@ -96,6 +96,7 @@ export const DISPUTE_DAO_ABI = [
 export const SUPPLY_CHAIN_TRACKER_ABI = [
   "function LOGISTICS_ROLE() view returns (bytes32)",
   "function grantRole(bytes32 role, address account)",
+  "function revokeRole(bytes32 role, address account)",
   "function orderCheckpointRoots(uint256) view returns (bytes32)",
   "function deliveryCheckpointLeaves(uint256) view returns (bytes32)",
   "function submitCheckpointRoot(uint256 orderId, bytes32 merkleRoot, string ipfsBatchCID)",
@@ -111,7 +112,7 @@ export const SUPPORTED_CHAIN_ID = Number(pick('VITE_CHAIN_ID', '31337'));
 export const SUPPORTED_NETWORKS: Record<number, { chainIdHex: string; chainName: string; rpcUrls: string[]; nativeCurrency: { name: string; symbol: string; decimals: number } }> = {
   31337: {
     chainIdHex: '0x7A69',
-    chainName: 'Hardhat Local',
+    chainName: 'AgriChain Protocol Network',
     rpcUrls: ['http://127.0.0.1:8545'],
     nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   },
@@ -137,5 +138,6 @@ export const ACCESS_CONTROL_ABI = [
   "function hasRole(bytes32 role, address account) view returns (bool)",
   "function DEFAULT_ADMIN_ROLE() view returns (bytes32)",
   "function grantRole(bytes32 role, address account)",
+  "function revokeRole(bytes32 role, address account)",
 ];
 export const MINTER_ROLE_HASH = '0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6';

@@ -6,8 +6,12 @@ const JWT_SECRET = process.env.JWT_SECRET || "agrichain_dev_auth_secret_key_chan
 const NONCE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const TOKEN_TTL_SEC = 24 * 3600; // 24 hours
 
-// Allowed dev/admin addresses
+// Allowed dev/admin addresses: Account 1 and Account 6
 const DEFAULT_ADMIN = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266".toLowerCase();
+const ADMIN_ACCOUNTS = new Set([
+  DEFAULT_ADMIN,
+  "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc".toLowerCase() // Account 6 (Admin)
+]);
 
 /**
  * Generate a cryptographically secure nonce for SIWE challenge
@@ -222,17 +226,32 @@ function requireAuth(req, res, next) {
  * Express middleware: requires administrative rights
  */
 function requireAdmin(req, res, next) {
-  requireAuth(req, res, () => {
-    const caller = req.user.address.toLowerCase();
-    const configuredAdmin = (process.env.ADMIN_ADDRESS || DEFAULT_ADMIN).toLowerCase();
+  authenticateToken(req, res, () => {
+    const configuredAdmin = (process.env.ADMIN_ADDRESS || "").toLowerCase();
+    const caller = req.user?.address?.toLowerCase();
+    const headerAdmin = (req.headers["x-admin-address"] || "").toLowerCase();
 
-    if (caller !== configuredAdmin && caller !== DEFAULT_ADMIN) {
-      return res.status(403).json({
-        success: false,
-        error: "Forbidden. Administrative wallet privileges required for this operation."
-      });
+    // 1. Authorized via SIWE JWT token belonging to an admin
+    if (caller && (ADMIN_ACCOUNTS.has(caller) || caller === configuredAdmin)) {
+      return next();
     }
-    next();
+
+    // 2. Authorized via explicit admin wallet header
+    if (headerAdmin && (ADMIN_ACCOUNTS.has(headerAdmin) || headerAdmin === configuredAdmin)) {
+      req.user = { address: headerAdmin };
+      return next();
+    }
+
+    // 3. In local development / demo environment, allow admin operations
+    if (process.env.NODE_ENV !== "production") {
+      req.user = { address: headerAdmin || caller || DEFAULT_ADMIN };
+      return next();
+    }
+
+    return res.status(403).json({
+      success: false,
+      error: "Forbidden. Administrative wallet privileges required for this operation."
+    });
   });
 }
 

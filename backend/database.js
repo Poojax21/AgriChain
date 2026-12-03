@@ -106,21 +106,26 @@ db.serialize(() => {
     )
   `);
 
-  // Keep existing local databases usable when the demo-image field is added.
-  db.run("ALTER TABLE listings ADD COLUMN image_url TEXT", (err) => {
-    if (err && !/duplicate column name/i.test(err.message)) {
-      console.error("Could not add listings.image_url:", err.message);
-    }
-  });
-
-  // Unboxing-evidence columns for buyer photo disputes (see POST /api/disputes/evidence).
-  for (const col of ["evidence_url TEXT", "claim_text TEXT"]) {
-    db.run(`ALTER TABLE disputes ADD COLUMN ${col}`, (err) => {
-      if (err && !/duplicate column name/i.test(err.message)) {
-        console.error(`Could not add disputes.${col}:`, err.message);
+  // Safe backward-compatibility schema migration helper
+  const ensureColumn = (table, colName, colDef) => {
+    db.all(`PRAGMA table_info(${table})`, (err, rows) => {
+      if (err || !rows) return;
+      if (!rows.some((r) => r.name === colName)) {
+        db.run(`ALTER TABLE ${table} ADD COLUMN ${colDef}`, (alterErr) => {
+          if (alterErr && !/duplicate column name/i.test(alterErr.message)) {
+            console.error(`Could not add ${table}.${colName}:`, alterErr.message);
+          }
+        });
       }
     });
-  }
+  };
+
+  // Keep existing local databases usable when the demo-image field is added.
+  ensureColumn("listings", "image_url", "image_url TEXT");
+
+  // Unboxing-evidence columns for buyer photo disputes (see POST /api/disputes/evidence).
+  ensureColumn("disputes", "evidence_url", "evidence_url TEXT");
+  ensureColumn("disputes", "claim_text", "claim_text TEXT");
 
   // 6. Sustainability practices per batch (self-reported by farmer; demo credits)
   db.run(`
@@ -185,6 +190,21 @@ db.serialize(() => {
     )
   `);
 
+  // 10. Buyer Ratings & Reviews for Farmers / Orders
+  db.run(`
+    CREATE TABLE IF NOT EXISTS ratings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER UNIQUE NOT NULL,
+      listing_id INTEGER,
+      farmer_address TEXT NOT NULL,
+      buyer_address TEXT NOT NULL,
+      rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
+      comment TEXT,
+      created_at INTEGER NOT NULL
+    )
+  `);
+  db.run("CREATE INDEX IF NOT EXISTS idx_ratings_farmer ON ratings(farmer_address)");
+
   // Covering indexes for high-frequency queries and foreign key performance
   db.run("CREATE INDEX IF NOT EXISTS idx_auth_nonces_exp ON auth_nonces(expires_at, used)");
   db.run("CREATE INDEX IF NOT EXISTS idx_orders_buyer ON orders(buyer_address)");
@@ -194,46 +214,34 @@ db.serialize(() => {
   db.run("CREATE INDEX IF NOT EXISTS idx_listings_status ON listings(status)");
   db.run("CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(recipient_address, is_read)");
 
-  // Order lifecycle transaction hash
-  db.run("ALTER TABLE orders ADD COLUMN tx_hash TEXT", (err) => {
-    if (err && !/duplicate column name/i.test(err.message)) {
-      console.error("Could not add orders.tx_hash:", err.message);
-    }
-  });
+  // Order lifecycle transaction hash & delivery receipt timestamps
+  ensureColumn("orders", "tx_hash", "tx_hash TEXT");
+  ensureColumn("orders", "received_at", "received_at INTEGER");
 
   // Listing passport metadata
-  for (const col of ["report_hash TEXT", "model_version TEXT", "grading_method TEXT"]) {
-    db.run(`ALTER TABLE listings ADD COLUMN ${col}`, (err) => {
-      if (err && !/duplicate column name/i.test(err.message)) {
-        console.error(`Could not add listings.${col}:`, err.message);
-      }
-    });
-  }
+  ensureColumn("listings", "report_hash", "report_hash TEXT");
+  ensureColumn("listings", "model_version", "model_version TEXT");
+  ensureColumn("listings", "grading_method", "grading_method TEXT");
 
-  // Buyer receipt timestamp backing the retimed auto-release clock.
-  db.run("ALTER TABLE orders ADD COLUMN received_at INTEGER", (err) => {
-    if (err && !/duplicate column name/i.test(err.message)) {
-      console.error("Could not add orders.received_at:", err.message);
-    }
-  });
+  // Multi-task AI inspection columns
+  ensureColumn("quality_passports", "freshness", "freshness TEXT");
+  ensureColumn("quality_passports", "crop_confidence", "crop_confidence REAL");
+  ensureColumn("quality_passports", "freshness_confidence", "freshness_confidence REAL");
+  ensureColumn("quality_passports", "defects", "defects TEXT");
+  ensureColumn("quality_passports", "inspection_status", "inspection_status TEXT");
 
   // Transit telemetry columns (GPS + API weather per checkpoint).
-  for (const col of ["latitude REAL", "longitude REAL", "weather_temp REAL"]) {
-    db.run(`ALTER TABLE checkpoints ADD COLUMN ${col}`, (err) => {
-      if (err && !/duplicate column name/i.test(err.message)) {
-        console.error(`Could not add checkpoints.${col}:`, err.message);
-      }
-    });
-  }
+  ensureColumn("checkpoints", "latitude", "latitude REAL");
+  ensureColumn("checkpoints", "longitude", "longitude REAL");
+  ensureColumn("checkpoints", "weather_temp", "weather_temp REAL");
 
   // Account profile + verification columns (wallet address is the login).
-  for (const col of ["display_name TEXT", "location TEXT", "contact TEXT", "verified INTEGER DEFAULT 0"]) {
-    db.run(`ALTER TABLE users ADD COLUMN ${col}`, (err) => {
-      if (err && !/duplicate column name/i.test(err.message)) {
-        console.error(`Could not add users.${col}:`, err.message);
-      }
-    });
-  }
+  ensureColumn("users", "display_name", "display_name TEXT");
+  ensureColumn("users", "location", "location TEXT");
+  ensureColumn("users", "contact", "contact TEXT");
+  ensureColumn("users", "verified", "verified INTEGER DEFAULT 0");
+  ensureColumn("users", "username", "username TEXT");
+  ensureColumn("users", "password", "password TEXT");
 });
 
 // Helper database promise wrappers

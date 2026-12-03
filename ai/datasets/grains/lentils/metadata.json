@@ -1,0 +1,25 @@
+{
+  "id": "lentils",
+  "name": "Lentils",
+  "scientific_name": "Lens culinaris",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "wrinkled_seed_coat",
+    "weevil_perforation",
+    "foreign_matter",
+    "split_decorticated"
+  ],
+  "reference_shelf_life_days": "180-365 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

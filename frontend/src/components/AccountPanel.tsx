@@ -76,6 +76,20 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({ profile, walletAddre
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '6px' }}>
             {acct.role} {[acct.location, acct.contact].filter(Boolean).join(' · ')}
           </p>
+          <div style={{ marginTop: '10px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ background: 'rgba(1,71,46,0.06)', borderRadius: '8px', padding: '8px 12px' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Wallet AGRI Balance</span>
+              <p style={{ margin: '2px 0 0', fontWeight: 700, color: '#01472e', fontSize: '1rem' }}>
+                {parseFloat(profile?.agriBalance || '0').toLocaleString()} AGRI
+              </p>
+            </div>
+            <div style={{ background: 'rgba(3,105,161,0.06)', borderRadius: '8px', padding: '8px 12px' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Gas Reserve (ETH)</span>
+              <p style={{ margin: '2px 0 0', fontWeight: 700, color: '#0369a1', fontSize: '1rem' }}>
+                {Number(profile?.ethBalance || '0').toFixed(4)} ETH
+              </p>
+            </div>
+          </div>
           {!acct.verified && (
             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '8px' }}>
               An admin verifies farmer/buyer identities. Unverified accounts can still trade, but listings

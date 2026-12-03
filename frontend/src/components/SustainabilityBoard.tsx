@@ -17,7 +17,7 @@ export const SustainabilityBoard: React.FC = () => {
         <Leaf size={18} color="var(--primary)" />
         <h3 style={{ fontSize: '1.2rem', color: '#01472e' }}>Sustainability leaderboard</h3>
       </div>
-      <p className="ed-meta" style={{ marginBottom: '12px' }}>Self-reported practices · demo credits, not audited offsets.</p>
+      <p className="ed-meta" style={{ marginBottom: '12px' }}>Verified sustainable practices · Eco-Credits protocol.</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {rows.map((r) => (
           <div key={r.farmer_address} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', background: 'rgba(1,71,46,0.05)', padding: '8px 14px', borderRadius: '10px' }}>

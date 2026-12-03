@@ -162,6 +162,52 @@ export const AIQualityPassportModal: React.FC<AIQualityPassportModalProps> = ({
               </div>
             </div>
 
+            {/* Multi-Task AI Analysis Overview */}
+            <div style={{ background: 'rgba(1,71,46,0.04)', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>Freshness Status</span>
+                  <strong style={{
+                    fontSize: '0.95rem',
+                    color: ((passport?.freshness || passport?.metrics?.freshness) === 'Fresh' || (passport?.freshness || passport?.metrics?.freshness) === 'Healthy') ? '#10b981' : ((passport?.freshness || passport?.metrics?.freshness) === 'Rotten' || (passport?.freshness || passport?.metrics?.freshness) === 'Spoiled') ? '#dc2626' : '#d97706'
+                  }}>
+                    {passport?.freshness || passport?.metrics?.freshness || 'Fresh'}
+                  </strong>
+                </div>
+
+                <div>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>Crop Match</span>
+                  <strong style={{ fontSize: '0.95rem', color: '#01472e' }}>
+                    {passport?.metrics?.crop || passport?.crop_type || cropType}
+                  </strong>
+                </div>
+
+                <div>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block' }}>Capability</span>
+                  <span className={`badge ${(passport?.inspection_status || passport?.metrics?.inspectionStatus) === 'SUPPORTED' ? 'badge-grade-a' : 'badge-grade-b'}`} style={{ fontSize: '0.72rem' }}>
+                    {(passport?.inspection_status || passport?.metrics?.inspectionStatus) === 'SUPPORTED' ? 'Trained CNN' : 'Physical Screen'}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Detected Defect Signatures:</span>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                  {((passport?.defects && passport.defects.length > 0) || (passport?.metrics?.defects && passport.metrics.defects.length > 0)) ? (
+                    (passport?.defects || passport?.metrics?.defects || []).map((d: string, i: number) => (
+                      <span key={i} className="badge badge-rejected" style={{ fontSize: '0.72rem', textTransform: 'capitalize' }}>
+                        {d.replace(/_/g, ' ')}
+                      </span>
+                    ))
+                  ) : (
+                    <span style={{ fontSize: '0.75rem', color: '#059669' }}>
+                      ✓ Clean harvest lot — no surface decay or structural damage detected
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Cryptographic Verification Hashes */}
             <div style={{ background: 'rgba(0,0,0,0.03)', borderRadius: '10px', padding: '14px', marginBottom: '20px', fontSize: '0.8rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>

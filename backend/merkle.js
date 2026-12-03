@@ -64,9 +64,14 @@ function buildMerkleTree(leaves) {
  * not just displayed.
  */
 function hashCheckpoint(location, timestamp, temperatureCelsius, statusNote, latitude = "", longitude = "", weatherTempC = null) {
+  const safeTs = Math.floor(Number(timestamp) || Math.floor(Date.now() / 1000));
+  const safeTemp = Math.round(Number(temperatureCelsius ?? 4));
+  const safeWeather = weatherTempC === null || weatherTempC === undefined || weatherTempC === ""
+    ? -32768
+    : Math.round(Number(weatherTempC));
   return ethers.solidityPackedKeccak256(
     ["string", "uint256", "int16", "string", "string", "string", "int16"],
-    [location, timestamp, temperatureCelsius, statusNote, String(latitude ?? ""), String(longitude ?? ""), weatherTempC === null ? -32768 : Math.round(weatherTempC)]
+    [String(location || ""), safeTs, safeTemp, String(statusNote || "Normal"), String(latitude ?? ""), String(longitude ?? ""), safeWeather]
   );
 }
 

@@ -1,0 +1,26 @@
+{
+  "id": "apple",
+  "name": "Apple",
+  "scientific_name": "Malus domestica",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "bitter_pit",
+    "scab",
+    "surface_rot",
+    "bruise",
+    "sunscald"
+  ],
+  "reference_shelf_life_days": "30-90 days",
+  "verified_images": {
+    "fresh": 1149,
+    "semi_fresh": 113,
+    "rotten": 1141
+  }
+}

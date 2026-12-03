@@ -1,0 +1,25 @@
+{
+  "id": "beetroot",
+  "name": "Beetroot",
+  "scientific_name": "Beta vulgaris",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "internal_black_spot",
+    "scab",
+    "leaf_spot",
+    "root_rot"
+  ],
+  "reference_shelf_life_days": "20-45 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

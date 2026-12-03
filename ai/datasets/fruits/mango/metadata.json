@@ -1,0 +1,25 @@
+{
+  "id": "mango",
+  "name": "Mango",
+  "scientific_name": "Mangifera indica",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "anthracnose_spots",
+    "stem_end_rot",
+    "sap_burn",
+    "spongy_tissue"
+  ],
+  "reference_shelf_life_days": "7-14 days",
+  "verified_images": {
+    "fresh": 605,
+    "semi_fresh": 0,
+    "rotten": 593
+  }
+}

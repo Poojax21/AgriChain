@@ -1,0 +1,25 @@
+{
+  "id": "okra",
+  "name": "Okra (Lady's Finger)",
+  "scientific_name": "Abelmoschus esculentus",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "pod_blackening",
+    "fiber_toughening",
+    "tip_snapping",
+    "enation_mosaic"
+  ],
+  "reference_shelf_life_days": "4-7 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

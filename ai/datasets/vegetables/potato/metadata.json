@@ -1,0 +1,26 @@
+{
+  "id": "potato",
+  "name": "Potato",
+  "scientific_name": "Solanum tuberosum",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "late_blight",
+    "greening_solanine",
+    "dry_rot",
+    "sprouting",
+    "scab"
+  ],
+  "reference_shelf_life_days": "30-90 days",
+  "verified_images": {
+    "fresh": 615,
+    "semi_fresh": 0,
+    "rotten": 585
+  }
+}

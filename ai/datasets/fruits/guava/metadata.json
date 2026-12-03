@@ -1,0 +1,25 @@
+{
+  "id": "guava",
+  "name": "Guava",
+  "scientific_name": "Psidium guajava",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "anthracnose",
+    "stylar_end_rot",
+    "fruit_fly_scars",
+    "soft_rot"
+  ],
+  "reference_shelf_life_days": "4-8 days",
+  "verified_images": {
+    "fresh": 1152,
+    "semi_fresh": 148,
+    "rotten": 1129
+  }
+}

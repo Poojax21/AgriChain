@@ -1,0 +1,25 @@
+{
+  "id": "peach",
+  "name": "Peach",
+  "scientific_name": "Prunus persica",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "brown_rot_monilinia",
+    "rhizopus_rot",
+    "split_pit",
+    "bruise"
+  ],
+  "reference_shelf_life_days": "5-10 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

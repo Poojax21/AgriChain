@@ -1,0 +1,26 @@
+{
+  "id": "carrot",
+  "name": "Carrot",
+  "scientific_name": "Daucus carota subsp. sativus",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "black_rot",
+    "soft_rot",
+    "crown_rot",
+    "cavity_spot",
+    "root_splitting"
+  ],
+  "reference_shelf_life_days": "20-45 days",
+  "verified_images": {
+    "fresh": 620,
+    "semi_fresh": 0,
+    "rotten": 580
+  }
+}

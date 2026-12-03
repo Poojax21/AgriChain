@@ -1,0 +1,24 @@
+{
+  "id": "chikoo",
+  "name": "Chikoo (Sapodilla)",
+  "scientific_name": "Manilkara zapota",
+  "category": "Fruits",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "pestalotiopsis_leaf_spot",
+    "soft_rot",
+    "chilling_necrosis"
+  ],
+  "reference_shelf_life_days": "4-8 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

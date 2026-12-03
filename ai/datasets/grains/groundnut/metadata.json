@@ -1,0 +1,25 @@
+{
+  "id": "groundnut",
+  "name": "Groundnut",
+  "scientific_name": "Arachis hypogaea",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "aflatoxin_mold",
+    "shriveled_pods",
+    "shell_cracks",
+    "pod_rot"
+  ],
+  "reference_shelf_life_days": "90-180 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

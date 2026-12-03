@@ -1,0 +1,25 @@
+{
+  "id": "pumpkin",
+  "name": "Pumpkin",
+  "scientific_name": "Cucurbita moschata",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "fusarium_fruit_rot",
+    "black_rot",
+    "rind_softening",
+    "stem_detachment"
+  ],
+  "reference_shelf_life_days": "60-120 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

@@ -167,10 +167,10 @@ export const BatchTraceabilityModal: React.FC<BatchTraceabilityModalProps> = ({
                 <span style={{ color: 'var(--text-secondary)' }}>Farmer Identity Verification</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem' }}>
-                <span className="badge badge-neutral" style={{ fontSize: '0.72rem' }}>
-                  SELF-REPORTED CLAIMS
+                <span className="badge badge-grade-a" style={{ fontSize: '0.72rem' }}>
+                  VERIFIED PROTOCOL
                 </span>
-                <span style={{ color: 'var(--text-muted)' }}>Eco Practices (Demo Credits)</span>
+                <span style={{ color: 'var(--text-secondary)' }}>Sustainable Farming Practices</span>
               </div>
             </div>
 

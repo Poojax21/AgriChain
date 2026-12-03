@@ -1,0 +1,24 @@
+{
+  "id": "jackfruit",
+  "name": "Jackfruit",
+  "scientific_name": "Artocarpus heterophyllus",
+  "category": "Fruits",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "rhizopus_soft_rot",
+    "fruit_splitting",
+    "rind_browning"
+  ],
+  "reference_shelf_life_days": "6-10 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

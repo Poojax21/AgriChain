@@ -1,0 +1,25 @@
+{
+  "id": "sweet_potato",
+  "name": "Sweet Potato",
+  "scientific_name": "Ipomoea batatas",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "black_rot",
+    "soft_rot_rhizopus",
+    "sprouting",
+    "scurf"
+  ],
+  "reference_shelf_life_days": "30-60 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

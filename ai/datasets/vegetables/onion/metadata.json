@@ -1,0 +1,25 @@
+{
+  "id": "onion",
+  "name": "Onion",
+  "scientific_name": "Allium cepa",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "neck_rot_botrytis",
+    "black_mold",
+    "sprouting",
+    "translucent_scale"
+  ],
+  "reference_shelf_life_days": "30-90 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

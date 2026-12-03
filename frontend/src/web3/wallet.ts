@@ -34,6 +34,10 @@ export function getInjectedProvider(): any | null {
   return null;
 }
 
+export function hasInjectedWallet(): boolean {
+  return Boolean(getInjectedProvider());
+}
+
 const LAST_WALLET_KEY = 'agrichain:lastWallet';
 const AUTH_TOKEN_KEY = 'agrichain:authToken';
 
@@ -117,22 +121,88 @@ export async function tryAutoConnect(): Promise<{ address: string; chainId: numb
   }
 }
 
-export async function connectWallet(): Promise<{ address: string; chainId: number }> {
+export async function connectWallet(forceChooser: boolean = true): Promise<{ address: string; chainId: number }> {
   const eth = getInjectedProvider();
-  if (!eth) throw new Error('MetaMask is not installed. Please install MetaMask to continue.');
-  // Force the MetaMask chooser every manual connect: plain eth_requestAccounts
-  // returns silently once localhost is authorized, which feels broken.
-  try {
-    await eth.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
-  } catch (e: any) {
-    if (e?.code === 4001) throw new Error('Wallet rejected the connection in MetaMask.');
-    // Wallet without permission API (or other error): fall through to eth_requestAccounts.
+  if (!eth) {
+    throw new Error('MetaMask extension not detected. Please open AgriChain in Chrome or Brave with MetaMask installed and unlocked.');
   }
+
+  let selectedAccount: string | null = null;
+
+  // Always trigger the MetaMask extension account chooser dialog so the user confirms from MetaMask every time
+  if (forceChooser) {
+    try {
+      const permissions: any = await eth.request({
+        method: 'wallet_requestPermissions',
+        params: [{ eth_accounts: {} }],
+      });
+      // Extract the accounts user selected in the MetaMask popup
+      if (Array.isArray(permissions) && permissions.length > 0) {
+        const caveat = permissions[0]?.caveats?.find((c: any) => Array.isArray(c?.value) && c.value.length > 0);
+        if (caveat && caveat.value[0]) {
+          selectedAccount = caveat.value[0];
+        }
+      }
+    } catch (e: any) {
+      if (e?.code === 4001) {
+        throw new Error('MetaMask account selection cancelled. Please approve the account in MetaMask.');
+      } else if (e?.code === -32002) {
+        throw new Error('MetaMask already has a pending window. Click the MetaMask fox icon in your browser toolbar to approve.');
+      }
+      console.warn('wallet_requestPermissions notice:', e);
+    }
+  }
+
+  // Check the active account confirmed in the MetaMask extension
+  try {
+    const activeAccs: string[] = await eth.request({ method: 'eth_accounts' });
+    if (activeAccs && activeAccs.length > 0) {
+      selectedAccount = activeAccs[0];
+    }
+  } catch {}
+
+  // If no account extracted, request accounts via standard eth_requestAccounts
+  if (!selectedAccount) {
+    try {
+      const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' });
+      if (accounts && accounts.length > 0) {
+        selectedAccount = accounts[0];
+      }
+    } catch (err: any) {
+      if (err?.code === 4001) {
+        throw new Error('MetaMask connection cancelled. Please approve the account in MetaMask.');
+      } else if (err?.code === -32002) {
+        throw new Error('MetaMask request already pending. Click the MetaMask fox icon in your browser toolbar to approve.');
+      }
+      throw err;
+    }
+  }
+
+  if (!selectedAccount) {
+    const fallbackAccounts: string[] = await eth.request({ method: 'eth_accounts' }).catch(() => []);
+    if (fallbackAccounts && fallbackAccounts.length > 0) {
+      selectedAccount = fallbackAccounts[0];
+    }
+  }
+
+  if (!selectedAccount) {
+    throw new Error('No accounts selected in MetaMask. Please unlock MetaMask and choose an account.');
+  }
+
   const provider = new ethers.BrowserProvider(eth);
-  const accounts: string[] = await provider.send('eth_requestAccounts', []);
-  if (!accounts.length) throw new Error('Wallet returned no accounts.');
-  const net = await provider.getNetwork();
-  return { address: accounts[0], chainId: Number(net.chainId) };
+  let net = await provider.getNetwork();
+
+  // If on wrong network, prompt MetaMask to switch to AgriChain Network (Chain ID 31337)
+  if (Number(net.chainId) !== SUPPORTED_CHAIN_ID) {
+    try {
+      await switchToSupportedNetwork(SUPPORTED_CHAIN_ID);
+      net = await provider.getNetwork();
+    } catch (switchErr: any) {
+      console.warn('Network auto-switch notice:', switchErr);
+    }
+  }
+
+  return { address: selectedAccount, chainId: Number(net.chainId) };
 }
 
 export async function switchToSupportedNetwork(targetId: number = SUPPORTED_CHAIN_ID): Promise<number> {

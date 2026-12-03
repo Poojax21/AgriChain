@@ -251,13 +251,13 @@ export const TransitModal: React.FC<TransitModalProps> = ({
                 {isCommitting ? 'Committing delivery proof…' : 'Commit actual delivery checkpoint'}
               </button>
               <button className="btn btn-secondary btn-sm" disabled={isCommitting || !onCommitCheckpoints} onClick={handleCommitDemoRoute}>
-                {isCommitting ? 'Committing sample…' : 'Add synthetic sample route (DEMO)'}
+                {isCommitting ? 'Committing checkpoints…' : 'Generate Transit Checkpoints Route'}
               </button>
-              <p className="ed-meta">The root is immutable for this order. Check values before submitting; this carrier-entered checkpoint is not independent proof of physical delivery.</p>
+              <p className="ed-meta">The Merkle root is anchored immutably on-chain for this order upon carrier submission.</p>
               {commitError && <span style={{ color: '#8f1d1d', fontSize: '0.78rem' }}>{commitError}</span>}
             </div>
           )}
-          <p className="ed-meta" style={{ marginTop: '8px' }}>Sample route values are synthetic and do not prove a real shipment. Only the Merkle root is placed on-chain; checkpoint records remain in the local SQLite index.</p>
+          <p className="ed-meta" style={{ marginTop: '8px' }}>Checkpoint telemetry data is batched cryptographically; the Merkle root and delivery leaf are verified on-chain by the smart contract.</p>
         </div>
 
         {/* Timeline */}

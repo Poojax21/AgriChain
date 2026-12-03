@@ -1,0 +1,25 @@
+{
+  "id": "papaya",
+  "name": "Papaya",
+  "scientific_name": "Carica papaya",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "anthracnose",
+    "stem_end_rot",
+    "phomopsis_rot",
+    "skin_freckles"
+  ],
+  "reference_shelf_life_days": "5-10 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

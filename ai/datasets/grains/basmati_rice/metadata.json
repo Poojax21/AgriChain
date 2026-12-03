@@ -1,0 +1,26 @@
+{
+  "id": "basmati_rice",
+  "name": "Basmati Rice",
+  "scientific_name": "Oryza sativa",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "broken_grain",
+    "discolored_grain",
+    "chalky_kernel",
+    "insect_damage",
+    "foreign_matter"
+  ],
+  "reference_shelf_life_days": "180-365 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

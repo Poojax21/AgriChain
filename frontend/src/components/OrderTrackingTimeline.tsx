@@ -1,5 +1,5 @@
 import React from 'react';
-import { Package, Truck, Clock, CheckCircle2, AlertTriangle, ShieldCheck, ExternalLink } from 'lucide-react';
+import { Package, Truck, Clock, CheckCircle2, AlertTriangle, ShieldCheck, ExternalLink, Star } from 'lucide-react';
 import { ethers } from 'ethers';
 
 export interface OrderTrackingTimelineProps {
@@ -9,6 +9,10 @@ export interface OrderTrackingTimelineProps {
     token_id: number;
     buyer_address: string;
     farmer_address: string;
+    farmer_name?: string | null;
+    buyer_name?: string | null;
+    order_rating?: number | null;
+    order_review?: string | null;
     quantity: number;
     total_amount: string;
     platform_fee: string;
@@ -27,6 +31,7 @@ export interface OrderTrackingTimelineProps {
   onMarkReceived?: (orderId: number) => void;
   onConfirmDelivery?: (orderId: number) => void;
   onRaiseDispute?: (order: any) => void;
+  onRateOrder?: (order: any) => void;
   onViewCheckpoints?: (orderId: number) => void;
   onTraceBatch?: (tokenId: number) => void;
 }
@@ -40,6 +45,7 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
   onMarkReceived,
   onConfirmDelivery,
   onRaiseDispute,
+  onRateOrder,
   onViewCheckpoints,
   onTraceBatch,
 }) => {
@@ -124,7 +130,7 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
             {cropType ? `${cropType} · ` : ''}Batch #{order.token_id} · {order.quantity} kg · <strong>{toAgri(order.total_amount)} AGRI</strong>
           </p>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: '2px' }}>
-            Farmer: <code className="font-mono">{(order.farmer_address || '').slice(0, 8)}…{(order.farmer_address || '').slice(-4)}</code> → Buyer: <code className="font-mono">{(order.buyer_address || '').slice(0, 8)}…{(order.buyer_address || '').slice(-4)}</code>
+            Farmer: <strong>{order.farmer_name || `${(order.farmer_address || '').slice(0, 8)}…${(order.farmer_address || '').slice(-4)}`}</strong> → Buyer: <strong>{order.buyer_name || `${(order.buyer_address || '').slice(0, 8)}…${(order.buyer_address || '').slice(-4)}`}</strong>
           </p>
         </div>
 
@@ -201,6 +207,16 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
           </button>
         )}
 
+        {isBuyer && !isFarmer && status === 'PLACED' && onShip && (
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={() => onShip(order.order_id)}
+            title="Convenient testing shortcut: dispatches consignment on-chain on behalf of the seller"
+          >
+            <Truck size={14} /> Dispatch Consignment (Farmer Action)
+          </button>
+        )}
+
         {isBuyer && status === 'SHIPPED' && onMarkReceived && (
           <button className="btn btn-secondary btn-sm" onClick={() => onMarkReceived(order.order_id)}>
             <Clock size={14} /> Confirm Receipt (Starts 3d Inspection)
@@ -216,6 +232,25 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
         {isBuyer && (status === 'SHIPPED' || status === 'RECEIVED') && onRaiseDispute && (
           <button className="btn btn-danger btn-sm" onClick={() => onRaiseDispute(order)}>
             <AlertTriangle size={14} /> Raise Defect Dispute
+          </button>
+        )}
+
+        {isBuyer && ['RECEIVED', 'DELIVERED', 'RESOLVED'].includes(status) && onRateOrder && (
+          <button
+            className="btn btn-secondary btn-sm"
+            style={{
+              borderColor: '#d97706',
+              color: '#b45309',
+              background: order.order_rating ? 'rgba(245,158,11,0.1)' : 'transparent',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              fontWeight: 600,
+            }}
+            onClick={() => onRateOrder(order)}
+          >
+            <Star size={14} fill={order.order_rating ? '#f59e0b' : 'none'} color="#f59e0b" />
+            {order.order_rating ? `Rated ${order.order_rating}/5 (Edit)` : 'Rate Farmer & Quality'}
           </button>
         )}
       </div>

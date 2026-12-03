@@ -1,0 +1,25 @@
+{
+  "id": "pomegranate",
+  "name": "Pomegranate",
+  "scientific_name": "Punica granatum",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "heart_rot",
+    "rind_splitting",
+    "black_spot",
+    "sunburn"
+  ],
+  "reference_shelf_life_days": "30-60 days",
+  "verified_images": {
+    "fresh": 5940,
+    "semi_fresh": 125,
+    "rotten": 1187
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "maize",
+  "name": "Maize",
+  "scientific_name": "Zea mays",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "aflatoxin_mold",
+    "ear_rot_fusarium",
+    "weevil_damage",
+    "cracked_kernels"
+  ],
+  "reference_shelf_life_days": "180-365 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

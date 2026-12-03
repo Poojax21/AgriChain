@@ -1,0 +1,25 @@
+{
+  "id": "watermelon",
+  "name": "Watermelon",
+  "scientific_name": "Citrullus lanatus",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "blossom_end_rot",
+    "anthracnose_scab",
+    "sunscald",
+    "ground_spot_decay"
+  ],
+  "reference_shelf_life_days": "14-21 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

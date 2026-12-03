@@ -1,0 +1,25 @@
+{
+  "id": "green_chilli",
+  "name": "Green Chilli",
+  "scientific_name": "Capsicum frutescens",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "anthracnose_spots",
+    "calyx_detachment",
+    "shriveling",
+    "rot"
+  ],
+  "reference_shelf_life_days": "10-18 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "garlic",
+  "name": "Garlic",
+  "scientific_name": "Allium sativum",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "penicillium_blue_mold",
+    "clove_sprouting",
+    "waxy_breakdown",
+    "dry_rot"
+  ],
+  "reference_shelf_life_days": "60-180 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

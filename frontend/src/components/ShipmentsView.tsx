@@ -43,7 +43,7 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({
             {cropOf(order)} · {(parseFloat(order.total_amount) / 1e18).toFixed(2)} AGRI escrowed
           </p>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-            Farmer {(order.farmer_address || '').slice(0, 6)}…{(order.farmer_address || '').slice(-4)} → Buyer {(order.buyer_address || '').slice(0, 6)}…{(order.buyer_address || '').slice(-4)}
+            Farmer: <strong>{order.farmer_name || `${(order.farmer_address || '').slice(0, 6)}…${(order.farmer_address || '').slice(-4)}`}</strong> → Buyer: <strong>{order.buyer_name || `${(order.buyer_address || '').slice(0, 6)}…${(order.buyer_address || '').slice(-4)}`}</strong>
           </p>
         </div>
         <span className={`badge ${order.status === 'RECEIVED' ? 'badge-grade-b' : 'badge-neutral'}`}>{order.status}</span>
@@ -73,12 +73,26 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({
         <h2 style={{ fontSize: '1.8rem', color: '#01472e' }}>Shipment Board</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '6px' }}>
           {isLogistics
-            ? 'Your wallet holds TRACKER_ROLE: every open shipment below is yours to move and prove.'
-            : 'Farmers see their own dispatches here. A wallet with TRACKER_ROLE (granted in Gov) sees every open shipment.'}
+            ? 'Your wallet holds LOGISTICS_ROLE: every open shipment below is yours to move, log transit checkpoints, and commit delivery proofs on-chain.'
+            : 'Farmers see their own dispatches here. A wallet with LOGISTICS_ROLE (logged in via the Logistics Door) sees every open shipment.'}
           {' '}Roots are committed and delivery leaves designated inside the transit inspector — only the Merkle root ever touches the chain.
         </p>
       </div>
 
+      {isLogistics && (
+        <div className="glass-panel" style={{ padding: '32px', marginBottom: '28px' }}>
+          <h3 style={{ fontSize: '1.3rem', color: '#7c3aed', marginBottom: '16px' }}>All open shipments (carrier view)</h3>
+          {openAll.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)' }}>No open shipments on the network.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {openAll.map((o) => <Row key={o.order_id} order={o} showShip={false} />)}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(!isLogistics || mine.length > 0) && (
       <div className="glass-panel" style={{ padding: '32px', marginBottom: '28px' }}>
         <h3 style={{ fontSize: '1.3rem', color: '#01472e', marginBottom: '16px' }}>My farm's shipments</h3>
         {mine.length === 0 ? (
@@ -91,7 +105,7 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({
               </p>
             ) : openAll.length > 0 ? (
               <p style={{ fontSize: '0.82rem', marginTop: '8px' }}>
-                {openAll.length} open shipment{openAll.length === 1 ? '' : 's'} exist{openAll.length === 1 ? 's' : ''} on the network. Connect the farmer wallet to see {openAll.length === 1 ? 'it' : 'them'} here, or grant this wallet TRACKER_ROLE in Gov for the carrier view.
+                {openAll.length} open shipment{openAll.length === 1 ? '' : 's'} exist{openAll.length === 1 ? 's' : ''} on the network. Connect the farmer wallet to see {openAll.length === 1 ? 'it' : 'them'} here, or log in via the Logistics Door for the carrier view.
               </p>
             ) : (
               <p style={{ fontSize: '0.82rem', marginTop: '8px' }}>
@@ -105,18 +119,6 @@ export const ShipmentsView: React.FC<ShipmentsViewProps> = ({
           </div>
         )}
       </div>
-
-      {isLogistics && (
-        <div className="glass-panel" style={{ padding: '32px' }}>
-          <h3 style={{ fontSize: '1.3rem', color: '#01472e', marginBottom: '16px' }}>All open shipments (carrier view)</h3>
-          {openAll.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)' }}>No open shipments on the network.</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {openAll.map((o) => <Row key={o.order_id} order={o} showShip={false} />)}
-            </div>
-          )}
-        </div>
       )}
     </div>
   );

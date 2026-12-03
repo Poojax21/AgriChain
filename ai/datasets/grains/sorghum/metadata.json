@@ -1,0 +1,25 @@
+{
+  "id": "sorghum",
+  "name": "Sorghum",
+  "scientific_name": "Sorghum bicolor",
+  "category": "Grains, Pulses & Cash Crops",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "grain_defect",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "grain_mold_curvularia",
+    "head_smut",
+    "weevil_damage",
+    "chaff_content"
+  ],
+  "reference_shelf_life_days": "180-365 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

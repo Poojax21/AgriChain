@@ -1,0 +1,25 @@
+{
+  "id": "cucumber",
+  "name": "Cucumber",
+  "scientific_name": "Cucumis sativus",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "belly_rot",
+    "chilling_injury",
+    "yellowing",
+    "bacterial_spot"
+  ],
+  "reference_shelf_life_days": "7-14 days",
+  "verified_images": {
+    "fresh": 608,
+    "semi_fresh": 0,
+    "rotten": 593
+  }
+}

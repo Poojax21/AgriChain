@@ -424,8 +424,21 @@ async function testBackend() {
     assert.match(invalidJson.error, /Illegal state transition/i);
     console.log("   ✓ Invalid state transitions blocked by state machine (400)\n");
 
+
+    // 14. Multi-Crop Catalog Endpoint
+    console.log("[Test 14/14] Testing /api/crops catalog endpoint (48 crops grouped)...");
+    const cropsRes = await fetch(`${baseUrl}/api/crops`);
+    assert.strictEqual(cropsRes.status, 200);
+    const cropsJson = await cropsRes.json();
+    assert.strictEqual(cropsJson.success, true);
+    assert.strictEqual(cropsJson.total, 48);
+    assert(cropsJson.categories.Fruits.length >= 20);
+    assert(cropsJson.categories.Vegetables.length >= 17);
+    assert(cropsJson.categories["Grains, Pulses & Cash Crops"].length >= 11);
+    console.log(`   ✓ Multi-crop registry returns all 48 crops across 3 categories (Supported: ${cropsJson.counts.supported}, Data Required: ${cropsJson.counts.data_required})\n`);
+
     console.log("=================================================");
-    console.log("     ALL BACKEND API TESTS PASSED (13/13)!       ");
+    console.log("     ALL BACKEND API TESTS PASSED (14/14)!       ");
     console.log("=================================================\n");
 
   } finally {

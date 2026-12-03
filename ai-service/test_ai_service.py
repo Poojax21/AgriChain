@@ -1,11 +1,14 @@
 import unittest
 import io
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
+import random
 from fastapi.testclient import TestClient
-from model import CropQualityEngine
+from model import CropQualityEngine, screen_crop_image
 from oracle_signer import OracleSigner
+from crop_registry import CROPS_CATALOG, get_crop_by_name
 from main import app
+
 
 class TestAIService(unittest.TestCase):
     def setUp(self):
@@ -20,14 +23,45 @@ class TestAIService(unittest.TestCase):
         self.assertEqual(data["status"], "healthy")
         self.assertTrue(data["oracleAddress"].startswith("0x"))
         self.assertTrue(data["model"].startswith("fruitnet-"))
+        self.assertEqual(data["catalogCropsCount"], 48)
+
+    def test_crop_catalog_endpoint(self):
+        response = self.client.get("/api/crops")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["success"])
+        self.assertEqual(data["totalCrops"], 48)
+        self.assertIn("Fruits", data["categories"])
+        self.assertIn("Vegetables", data["categories"])
+        self.assertIn("Grains, Pulses & Cash Crops", data["categories"])
+        self.assertIn("Apple", data["supportedCrops"])
+        self.assertIn("Papaya", data["supportedCrops"])
+        self.assertIn("Soybean", data["dataRequiredCrops"])
+
+    def test_crop_detail_endpoint(self):
+        response = self.client.get("/api/crops/papaya")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["success"])
+        self.assertEqual(data["crop"]["name"], "Papaya")
+        self.assertEqual(data["crop"]["category"], "Fruits")
+        self.assertEqual(data["crop"]["scientific_name"], "Carica papaya")
+        self.assertIn("anthracnose", data["crop"]["defect_types"])
+
+        # Test invalid crop 404
+        bad_res = self.client.get("/api/crops/invalid_crop_xyz")
+        self.assertEqual(bad_res.status_code, 404)
 
     def test_trained_crop_quality_engine_with_real_dataset_photo(self):
         photo = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "apple-good.jpg"
-        res = self.engine.analyze_image(photo.read_bytes())
+        res = self.engine.analyze_image(photo.read_bytes(), crop_name="Apple")
 
         self.assertIn(res["grade"], [1, 2, 3])
         self.assertGreaterEqual(res["confidenceBasisPoints"], 0)
         self.assertIn(res["qualityLabel"], ["Good", "Mixed", "Bad"])
+        self.assertIn(res["freshness"], ["Fresh", "Semi-Fresh", "Rotten"])
+        self.assertIn(res["quality_grade"], ["A", "B", "C", "REJECT"])
+        self.assertEqual(res["inspection_status"], "SUPPORTED")
         self.assertIn("heldOutTestAccuracy", res["metrics"])
         self.assertIn("FruitNet", res["dataset"])
 
@@ -56,7 +90,7 @@ class TestAIService(unittest.TestCase):
         self.assertEqual(response.status_code, 415)
         self.assertIn("Image upload is required", response.json()["detail"])
 
-    def test_api_verify_file_upload(self):
+    def test_api_verify_file_upload_multi_task_schema(self):
         photo_path = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "apple-good.jpg"
         photo = photo_path.read_bytes()
 
@@ -74,34 +108,47 @@ class TestAIService(unittest.TestCase):
         data = response.json()
         self.assertTrue(data["success"])
         self.assertEqual(data["tokenId"], 10)
-        self.assertIn(data["grade"], [1, 2, 3, 4])
+        self.assertEqual(data["cropType"], "Apple")
+        # Multi-task expansion fields
+        self.assertEqual(data["crop"], "Apple")
+        self.assertGreaterEqual(data["crop_confidence"], 0.70)
+        self.assertIn(data["freshness"], ["Fresh", "Semi-Fresh", "Rotten"])
+        self.assertGreater(data["freshness_confidence"], 0.0)
+        self.assertIn(data["quality_grade"], ["A", "B", "C", "REJECT"])
+        self.assertIsInstance(data["defects"], list)
+        self.assertEqual(data["inspection_status"], "SUPPORTED")
+        # Legacy on-chain contract compatibility
+        self.assertIn(data["grade"], [1, 2, 3])
         self.assertTrue(data["reportHash"].startswith("0x"))
         self.assertTrue(data["signature"].startswith("0x"))
         self.assertTrue(data["report"]["imageHash"].startswith("sha256:"))
         self.assertIn(data["qualityLabel"], ["Good", "Mixed", "Bad"])
         self.assertTrue(data["explanation"]["maskDataUrl"].startswith("data:image/jpeg;base64,"))
 
-    def test_unsupported_crop_gets_heuristic_screening(self):
-        # Grains/vegetables the CNN never trained on are screened by
-        # deterministic rules — explicitly labelled, never a model grade.
-        photo_path = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "apple-good.jpg"
+    def test_data_required_crop_returns_transparent_status(self):
+        # A crop like Soybean awaiting 3-stage training set returns DATA_REQUIRED
+        photo_path = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "wheat-lot.png"
+        photo = photo_path.read_bytes()
+
         response = self.client.post(
             "/api/verify",
-            data={"tokenId": "12", "cropType": "Wheat", "chainId": "31337", "registryAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"},
-            files={"imageFile": ("apple-good.jpg", photo_path.read_bytes(), "image/jpeg")},
+            data={
+                "tokenId": "25",
+                "cropType": "Soybean",
+                "chainId": "31337",
+                "registryAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"
+            },
+            files={"imageFile": ("wheat-lot.png", photo, "image/png")}
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertTrue(data["success"])
+        self.assertEqual(data["inspection_status"], "DATA_REQUIRED")
         self.assertEqual(data["gradingMethod"], "heuristic-screening")
-        self.assertIn(data["grade"], [1, 2, 3])
+        self.assertIn(data["quality_grade"], ["A", "B", "C", "REJECT"])
         self.assertLessEqual(data["confidenceScore"], 8200)
-        self.assertTrue(data["signature"].startswith("0x"))
 
     def test_screening_separates_clean_and_dirty_grain(self):
-        from model import screen_crop_image
-        from PIL import ImageDraw
-        import random
         rng = random.Random(11)
         clean = Image.new("RGB", (128, 128), (210, 185, 130))
         d = ImageDraw.Draw(clean)
@@ -113,6 +160,8 @@ class TestAIService(unittest.TestCase):
         good = screen_crop_image(buf.getvalue(), "Wheat")
         self.assertEqual(good["gradingMethod"], "heuristic-screening")
         self.assertEqual(good["grade"], 1)
+        self.assertEqual(good["quality_grade"], "A")
+        self.assertEqual(good["freshness"], "Fresh")
 
         dirty = Image.new("RGB", (128, 128), (205, 180, 125))
         d = ImageDraw.Draw(dirty)
@@ -124,6 +173,7 @@ class TestAIService(unittest.TestCase):
         dirty.save(buf, format="JPEG", quality=90)
         bad = screen_crop_image(buf.getvalue(), "Wheat")
         self.assertNotEqual(bad["grade"], 1)
+        self.assertNotEqual(bad["quality_grade"], "A")
 
     def test_invalid_image_is_rejected(self):
         response = self.client.post(
@@ -134,10 +184,7 @@ class TestAIService(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_severe_rot_cannot_receive_grade_a(self):
-        # Paint unmistakable rot onto the good-apple photo: the deterministic
-        # defect floor must cap the final grade even if the model says Good.
-        from PIL import ImageDraw
-        import random
+        # Paint unmistakable rot onto good-apple photo
         rng = random.Random(7)
         photo_path = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "apple-good.jpg"
         img = Image.open(photo_path).convert("RGB")
@@ -146,18 +193,25 @@ class TestAIService(unittest.TestCase):
         for _ in range(14):
             x, y = rng.randint(0, w - 1), rng.randint(0, h - 1)
             rx, ry = rng.randint(w // 8, w // 4), rng.randint(h // 8, h // 4)
-            draw.ellipse([x - rx, y - ry, x + rx, y + ry],
-                         fill=(rng.randint(40, 80), rng.randint(20, 45), rng.randint(10, 25)))
+            draw.ellipse(
+                [x - rx, y - ry, x + rx, y + ry],
+                fill=(rng.randint(40, 80), rng.randint(20, 45), rng.randint(10, 25))
+            )
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=92)
-        res = self.engine.analyze_image(buf.getvalue())
+        res = self.engine.analyze_image(buf.getvalue(), crop_name="Apple")
         self.assertNotEqual(res["grade"], 1)
-        self.assertIsNotNone(res["gradeCappedByDefectCheck"])
+        self.assertNotEqual(res["quality_grade"], "A")
+        self.assertEqual(res["freshness"], "Rotten")
+        self.assertIn("dark_rot", res["defects"])
 
     def test_healthy_apple_keeps_model_grade(self):
         photo_path = Path(__file__).resolve().parents[1] / "frontend" / "public" / "crop-photos" / "apple-good.jpg"
-        res = self.engine.analyze_image(photo_path.read_bytes())
+        res = self.engine.analyze_image(photo_path.read_bytes(), crop_name="Apple")
         self.assertIsNone(res["gradeCappedByDefectCheck"])
+        self.assertEqual(res["freshness"], "Fresh")
+        self.assertEqual(res["quality_grade"], "A")
+
 
 if __name__ == "__main__":
     unittest.main()

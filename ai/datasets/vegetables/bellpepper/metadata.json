@@ -1,0 +1,25 @@
+{
+  "id": "bellpepper",
+  "name": "Bell Pepper",
+  "scientific_name": "Capsicum annuum",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "bacterial_soft_rot",
+    "sunscald",
+    "botrytis",
+    "anthracnose"
+  ],
+  "reference_shelf_life_days": "10-18 days",
+  "verified_images": {
+    "fresh": 611,
+    "semi_fresh": 0,
+    "rotten": 591
+  }
+}

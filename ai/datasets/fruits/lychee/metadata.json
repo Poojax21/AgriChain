@@ -1,0 +1,24 @@
+{
+  "id": "lychee",
+  "name": "Lychee",
+  "scientific_name": "Litchi chinensis",
+  "category": "Fruits",
+  "inspection_status": "DATA_REQUIRED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "pericarp_browning",
+    "downy_blossom_rot",
+    "skin_cracking"
+  ],
+  "reference_shelf_life_days": "3-6 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

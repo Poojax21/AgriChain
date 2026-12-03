@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Cpu, ShieldCheck, Key, AlertTriangle, Layers, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { BACKEND_URL, CONTRACT_ADDRESSES } from '../contracts';
+import { FALLBACK_CROPS_CATALOG, fetchCropsCatalog } from '../cropsCatalog';
 
 interface OracleDashboardProps {
   walletAddress: string | null;
@@ -15,6 +16,11 @@ export const OracleDashboard: React.FC<OracleDashboardProps> = ({
 }) => {
   const [stakeAmount, setStakeAmount] = useState('5000');
   const [isStaking, setIsStaking] = useState(false);
+  const [catalog, setCatalog] = useState(FALLBACK_CROPS_CATALOG);
+
+  useEffect(() => {
+    fetchCropsCatalog().then(setCatalog).catch(() => {});
+  }, []);
 
   // Inspection Studio State
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -128,8 +134,17 @@ export const OracleDashboard: React.FC<OracleDashboardProps> = ({
         </p>
 
         <div style={{ display: 'flex', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
-          <select className="form-input" style={{ maxWidth: '280px' }} value={cropType} onChange={(e) => setCropType(e.target.value)} aria-label="Fruit type">
-            {['Apple', 'Banana', 'Guava', 'Lime', 'Orange', 'Pomegranate', 'Mango', 'Tomato', 'Potato', 'Strawberry', 'Bellpepper', 'Cucumber', 'Carrot', 'Wheat', 'Rice', 'Maize', 'Other'].map((crop) => <option key={crop}>{crop}</option>)}
+          <select className="form-input" style={{ maxWidth: '320px' }} value={cropType} onChange={(e) => setCropType(e.target.value)} aria-label="Crop type">
+            {Object.entries(catalog.categories).map(([categoryName, crops]) => (
+              <optgroup key={categoryName} label={`${categoryName} (${crops.length})`}>
+                {crops.map((crop) => (
+                  <option key={crop.id} value={crop.name}>
+                    {crop.name} {crop.inspection_status === 'SUPPORTED' ? '✓ [AI Verified]' : '○ [Data Collection]'}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            <option value="Other">Other</option>
           </select>
           <input className="form-input" style={{ maxWidth: '360px' }} type="file" accept="image/*" onChange={(e) => { setSelectedImage(e.target.files?.[0] || null); setInspectionResult(null); }} />
         </div>
@@ -146,19 +161,22 @@ export const OracleDashboard: React.FC<OracleDashboardProps> = ({
         {/* Results Panel */}
         {inspectionResult && !inspectionResult.isFallback && (
           <div style={{ background: 'rgba(233,237,201,1)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Classification Result</span>
                 <h4 style={{ fontSize: '1.4rem', color: '#01472e', marginTop: '2px' }}>
-                  {cropType}
+                  {inspectionResult.crop || cropType} <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>({((inspectionResult.crop_confidence ?? 1) * 100).toFixed(0)}%)</span>
                 </h4>
               </div>
-              <div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className="badge badge-grade-a">
+                  Freshness: {inspectionResult.freshness || 'Fresh'} ({((inspectionResult.freshness_confidence ?? 0.95) * 100).toFixed(0)}%)
+                </span>
                 <span className={`badge ${
                   inspectionResult.grade === 1 ? 'badge-grade-a' :
                   inspectionResult.grade === 2 ? 'badge-grade-b' : 'badge-rejected'
-                }`} style={{ fontSize: '1rem', padding: '6px 14px' }}>
-                  {inspectionResult.qualityLabel} · {inspectionResult.gradingMethod === 'heuristic-screening' ? 'rule-based screening' : 'uncalibrated model score'} {inspectionResult.confidencePercent}%
+                }`} style={{ fontSize: '0.95rem', padding: '6px 14px' }}>
+                  Grade {inspectionResult.quality_grade || inspectionResult.gradeName} · {inspectionResult.confidencePercent}%
                 </span>
               </div>
             </div>

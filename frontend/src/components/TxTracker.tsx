@@ -31,7 +31,14 @@ export const TxTracker: React.FC<{ tx: TxState }> = ({ tx }) => {
       )}
       {bad && <p style={{ color: '#7f1d1d', fontSize: '0.85rem', marginTop: '6px' }}>{tx.error}</p>}
       {ok && <p className="ed-meta" style={{ marginTop: '6px' }}>Chain-confirmed — backend indexer will follow.</p>}
-      {!ok && !bad && <p className="ed-meta" style={{ marginTop: '6px' }}>Do not close MetaMask. Success shows only after receipt.</p>}
+      {!ok && !bad && (
+        <div style={{ marginTop: '8px' }}>
+          <p className="ed-meta">Do not close MetaMask. Success shows only after receipt.</p>
+          <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#b45309', fontWeight: 600 }}>
+            Tip: If MetaMask shows a red "Review alert" button, click <strong>"Review alert"</strong> → <strong>"I want to proceed anyway"</strong> → <strong>"Confirm"</strong>.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

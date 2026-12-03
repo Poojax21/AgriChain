@@ -1,0 +1,25 @@
+{
+  "id": "brinjal",
+  "name": "Brinjal (Eggplant)",
+  "scientific_name": "Solanum melongena",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "phomopsis_blight",
+    "calyx_rot",
+    "fruit_borer_holes",
+    "surface_dulling"
+  ],
+  "reference_shelf_life_days": "7-12 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}

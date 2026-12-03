@@ -1,0 +1,25 @@
+{
+  "id": "strawberry",
+  "name": "Strawberry",
+  "scientific_name": "Fragaria \u00d7 ananassa",
+  "category": "Fruits",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "gray_mold_botrytis",
+    "rhizopus_rot",
+    "bruising",
+    "sepal_desiccation"
+  ],
+  "reference_shelf_life_days": "3-7 days",
+  "verified_images": {
+    "fresh": 603,
+    "semi_fresh": 0,
+    "rotten": 596
+  }
+}

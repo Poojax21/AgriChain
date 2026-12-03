@@ -1,0 +1,25 @@
+{
+  "id": "zucchini",
+  "name": "Zucchini",
+  "scientific_name": "Cucurbita pepo",
+  "category": "Vegetables",
+  "inspection_status": "SUPPORTED",
+  "inspection_type": "freshness_rot",
+  "grading_taxonomy": [
+    "Good",
+    "Mixed",
+    "Bad"
+  ],
+  "defect_types": [
+    "choanephora_wet_rot",
+    "chilling_pitting",
+    "skin_bruising",
+    "scarring"
+  ],
+  "reference_shelf_life_days": "7-12 days",
+  "verified_images": {
+    "fresh": 0,
+    "semi_fresh": 0,
+    "rotten": 0
+  }
+}
